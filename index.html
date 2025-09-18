@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OPERACIÓN</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    
+    body {
+      background-color: #f5f7fa;
+      color: #333;
+      padding: 20px;
+    }
+    
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+      overflow: hidden;
+    }
+    
+    header {
+      background: #1a237e;
+      color: white;
+      padding: 20px;
+      text-align: center;
+    }
+    
+    h1 {
+      font-size: 28px;
+      margin-bottom: 10px;
+    }
+    
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 15px;
+      padding: 20px;
+      background: #f8f9fa;
+      border-bottom: 1px solid #e0e0e0;
+    }
+    
+    .search-box {
+      flex: 1;
+      min-width: 300px;
+    }
+    
+    .search-box input {
+      width: 100%;
+      padding: 12px 15px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      font-size: 16px;
+    }
+    
+    .filter-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    
+    .filter-box label {
+      font-weight: 600;
+      color: #1a237e;
+    }
+    
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 60px;
+      height: 32px;
+    }
+    
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+    
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: #ccc;
+      transition: .4s;
+      border-radius: 34px;
+    }
+    
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 24px;
+      width: 24px;
+      left: 4px;
+      bottom: 4px;
+      background-color: white;
+      transition: .4s;
+      border-radius: 50%;
+    }
+    
+    input:checked + .slider {
+      background-color: #1a237e;
+    }
+    
+    input:checked + .slider:before {
+      transform: translateX(28px);
+    }
+    
+    .btn {
+      background-color: #1a237e;
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.3s ease;
+    }
+    
+    .btn:hover {
+      background-color: #1a237e;
+      transform: translateY(-2px);
+    }
+    
+    .btn-print {
+      background-color: #1a237e;
+    }
+    
+    .btn-print:hover {
+      background-color: #0d47a1;
+    }
+    
+    .main-content {
+      display: flex;
+      min-height: 500px;
+    }
+    
+    .sucursal-list {
+      width: 300px;
+      border-right: 1px solid #e0e0e0;
+      background: #f8f9fa;
+      overflow-y: auto;
+      max-height: 600px;
+    }
+    
+    .sucursal-item {
+      padding: 15px 20px;
+      border-bottom: 1px solid #e0e0e0;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    
+    .sucursal-item:hover {
+      background: #e8f5e9;
+    }
+    
+    .sucursal-item.active {
+      background: #1a237e;
+      color: white;
+    }
+    
+    .inventory-details {
+      flex: 1;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+    }
+    
+    .sucursal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      padding-bottom: 15px;
+      border-bottom: 2px solid #e0e0e0;
+    }
+    
+    .sucursal-name {
+      font-size: 24px;
+      font-weight: 700;
+      color: #1a237e;
+    }
+    
+    .sucursal-date {
+      color: #666;
+      font-size: 16px;
+    }
+    
+    .inventory-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+    
+    .inventory-item {
+      background: #f8f9fa;
+      border-radius: 8px;
+      padding: 15px;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+    }
+    
+    .product-name {
+      font-weight: 600;
+      color: #333;
+      margin-bottom: 5px;
+    }
+    
+    .product-quantity {
+      font-size: 24px;
+      font-weight: 700;
+      color: #1a237e;
+      margin-bottom: 10px;
+    }
+    
+    .employee-name {
+      font-style: italic;
+      color: #666;
+      font-size: 14px;
+      border-top: 1px dashed #ddd;
+      padding-top: 8px;
+    }
+    
+    .no-data {
+      text-align: center;
+      padding: 40px;
+      color: #666;
+      font-size: 18px;
+    }
+    
+    .print-section {
+      margin-top: auto;
+      padding-top: 20px;
+      border-top: 1px dashed #ccc;
+      text-align: center;
+    }
+    
+    /* Estilos para impresión térmica */
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      .thermal-print, .thermal-print * {
+        visibility: visible;
+      }
+      .thermal-print {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        padding: 15px;
+        font-size: 14px;
+        background: white;
+      }
+      .thermal-header {
+        text-align: center;
+        margin-bottom: 15px;
+        padding-bottom: 10px;
+        border-bottom: 1px dashed #000;
+      }
+      .thermal-product {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 5px;
+      }
+      .thermal-employee {
+        font-style: italic;
+        font-size: 12px;
+        margin-bottom: 10px;
+        padding-left: 10px;
+      }
+      .thermal-footer {
+        margin-top: 15px;
+        padding-top: 10px;
+        border-top: 1px dashed #000;
+        text-align: center;
+        font-size: 12px;
+      }
+    }
+    
+    @media (max-width: 768px) {
+      .main-content {
+        flex-direction: column;
+      }
+      
+      .sucursal-list {
+        width: 100%;
+        border-right: none;
+        border-bottom: 1px solid #e0e0e0;
+        max-height: 200px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>OPERACIÓN</h1>
+      <p>SISTEMA MAN</p>
+    </header>
+    
+    <div class="controls">
+      <div class="search-box">
+        <input type="text" id="filtro" placeholder="Buscar sucursal..." oninput="filtrarSucursales()">
+      </div>
+      
+      <div class="filter-box">
+        <label for="togglePendientes">Pendientes</label>
+        <label class="switch">
+          <input type="checkbox" id="togglePendientes" onchange="filtrarSucursales()">
+          <span class="slider"></span>
+        </label>
+      </div>
+      
+      <button class="btn" onclick="cargarDatos()">Actualizar</button>
+    </div>
+    
+    <div class="main-content">
+      <div class="sucursal-list" id="sucursalList">
+        <!-- Las sucursales se cargarán aquí -->
+      </div>
+      
+      <div class="inventory-details" id="inventoryDetails">
+        <div class="no-data">
+          PEDIDO OPERACIONES
+        </div>
+      </div>
+    </div>
+    
+    <!-- Plantilla para impresión térmica (oculta inicialmente) -->
+    <div id="printTemplate" style="display: none;">
+      <div class="thermal-print">
+        <div class="thermal-header">
+          <h2>PEDIDO OPERACIONES</h2>
+          <div id="printSucursalName"></div>
+          <div id="printDate"></div>
+        </div>
+        <div id="printProducts"></div>
+        <div class="thermal-footer">
+          <div>Folio: <span id="printFolio"></span></div>
+          <div>Impreso el: <span id="printCurrentDate"></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // URL del CSV proporcionado
+    const URL_CSV = 'https://api.allorigins.win/raw?url=' + encodeURIComponent('https://docs.google.com/spreadsheets/d/e/2PACX-1vRcLXksyXqpdHnLjS_d1l9Muxb2P4cQrAGGN68heHH3E_ntLWhzLjgYPbKA84fPV-mckgk4KuwHz_Ek/pub?gid=767740343&single=true&output=csv');
+    
+    let datosCompletos = [];
+    let sucursales = [];
+    let sucursalSeleccionada = null;
+
+    function parseCSV(texto) {
+      const filas = texto.trim().split('\n');
+      return filas.map(fila => {
+        const valores = [];
+        let entreComillas = false;
+        let valorActual = '';
+        
+        for (let i = 0; i < fila.length; i++) {
+          const caracter = fila[i];
+          
+          if (caracter === '"') {
+            entreComillas = !entreComillas;
+          } else if (caracter === ',' && !entreComillas) {
+            valores.push(valorActual);
+            valorActual = '';
+          } else {
+            valorActual += caracter;
+          }
+        }
+        
+        valores.push(valorActual);
+        return valores.map(v => v.replace(/^"|"$/g, '').trim());
+      });
+    }
+
+    async function cargarDatos() {
+      try {
+        const respuesta = await fetch(URL_CSV);
+        const texto = await respuesta.text();
+        datosCompletos = parseCSV(texto);
+        procesarDatos();
+      } catch (error) {
+        console.error('Error al cargar los datos:', error);
+        alert('Error al cargar los datos. Intente nuevamente.');
+      }
+    }
+
+    function procesarDatos() {
+      if (datosCompletos.length < 2) return;
+      
+      const encabezados = datosCompletos[0];
+      sucursales = [];
+      
+      for (let i = 1; i < datosCompletos.length; i++) {
+        const fila = datosCompletos[i];
+        if (fila.length < encabezados.length) continue;
+        
+        const estatus = fila[29] || ''; // Columna AD: ESTATUS
+        
+        const sucursal = {
+          nombre: fila[1], // Columna B: SUCURSAL
+          fecha: fila[0],  // Columna A: FECHA
+          productos: [],
+          estatus: estatus,
+          folio: fila[30] || '' // Columna AE: FOLIO
+        };
+        
+        // 🔧 FIX: leer todas las columnas de productos (C a AC)
+        for (let j = 2; j <= 28; j++) {
+          if (fila[j] && fila[j] !== '0') {
+            sucursal.productos.push({
+              nombre: encabezados[j],
+              cantidad: fila[j],
+              empleado: '' // ya no forzamos columna de empleado
+            });
+          }
+        }
+        
+        if (sucursal.nombre) {
+          sucursales.push(sucursal);
+        }
+      }
+      
+      mostrarSucursales();
+    }
+
+    function mostrarSucursales() {
+      const sucursalList = document.getElementById('sucursalList');
+      const filtro = document.getElementById('filtro').value.toLowerCase();
+      const soloPendientes = document.getElementById('togglePendientes').checked;
+      
+      let sucursalesFiltradas = sucursales;
+      
+      if (filtro) {
+        sucursalesFiltradas = sucursalesFiltradas.filter(s => 
+          s.nombre.toLowerCase().includes(filtro)
+        );
+      }
+      
+      if (soloPendientes) {
+        sucursalesFiltradas = sucursalesFiltradas.filter(s => 
+          s.estatus.toUpperCase() !== 'ATENDIDO'
+        );
+      }
+      
+      sucursalList.innerHTML = '';
+      
+      if (sucursalesFiltradas.length === 0) {
+        sucursalList.innerHTML = '<div class="sucursal-item">No se encontraron sucursales</div>';
+        return;
+      }
+      
+      sucursalesFiltradas.forEach((sucursal) => {
+        const item = document.createElement('div');
+        item.className = 'sucursal-item';
+        item.textContent = sucursal.nombre;
+        if (sucursal.estatus.toUpperCase() === 'ATENDIDO') {
+          item.style.textDecoration = 'line-through';
+          item.style.color = '#999';
+        }
+        item.onclick = () => mostrarDetallesSucursal(sucursal);
+        sucursalList.appendChild(item);
+      });
+    }
+
+    function mostrarDetallesSucursal(sucursal) {
+      sucursalSeleccionada = sucursal;
+      const detailsContainer = document.getElementById('inventoryDetails');
+      
+      let html = `
+        <div class="sucursal-header">
+          <div class="sucursal-name">${sucursal.nombre}</div>
+          <div class="sucursal-date">${sucursal.fecha}</div>
+        </div>
+      `;
+      
+      if (sucursal.productos.length > 0) {
+        html += `<div class="inventory-grid">`;
+        
+        sucursal.productos.forEach(producto => {
+          html += `
+            <div class="inventory-item">
+              <div class="product-name">${producto.nombre}</div>
+              <div class="product-quantity">${producto.cantidad}</div>
+            </div>
+          `;
+        });
+        
+        html += `</div>`;
+        
+        if (sucursal.estatus || sucursal.folio) {
+          html += `
+            <div style="margin-bottom: 20px;">
+              ${sucursal.estatus ? `<div><strong>Estatus:</strong> ${sucursal.estatus}</div>` : ''}
+              ${sucursal.folio ? `<div style="margin-top: 5px;"><strong>Folio:</strong> ${sucursal.folio}</div>` : ''}
+            </div>
+          `;
+        }
+      } else {
+        html += `
+          <div class="no-data">
+            Esta sucursal no tiene uniformes o productos registrados
+          </div>
+        `;
+      }
+      
+      html += `
+        <div class="print-section">
+          <button class="btn btn-print" onclick="imprimirTicket()">
+            Imprimir
+          </button>
+        </div>
+      `;
+      
+      detailsContainer.innerHTML = html;
+    }
+
+    function filtrarSucursales() {
+      mostrarSucursales();
+      document.getElementById('inventoryDetails').innerHTML = `
+        <div class="no-data">
+          Selecciona una sucursal para ver sus uniformes y productos
+        </div>
+      `;
+      sucursalSeleccionada = null;
+    }
+
+    function imprimirTicket() {
+      if (!sucursalSeleccionada) return;
+      
+      const printTemplate = document.getElementById('printTemplate').innerHTML;
+      const printDiv = document.createElement('div');
+      printDiv.innerHTML = printTemplate;
+      
+      printDiv.querySelector('#printSucursalName').textContent = sucursalSeleccionada.nombre;
+      printDiv.querySelector('#printDate').textContent = sucursalSeleccionada.fecha;
+      
+      const printProducts = printDiv.querySelector('#printProducts');
+      sucursalSeleccionada.productos.forEach(producto => {
+        const productDiv = document.createElement('div');
+        productDiv.className = 'thermal-product';
+        productDiv.innerHTML = `
+          <span>${producto.nombre}</span>
+          <span>${producto.cantidad}</span>
+        `;
+        printProducts.appendChild(productDiv);
+      });
+      
+      printDiv.querySelector('#printFolio').textContent = sucursalSeleccionada.folio || 'N/A';
+      
+      const now = new Date();
+      printDiv.querySelector('#printCurrentDate').textContent = now.toLocaleString();
+      
+      document.body.appendChild(printDiv);
+      window.print();
+      document.body.removeChild(printDiv);
+    }
+
+    window.addEventListener('DOMContentLoaded', cargarDatos);
+  </script>
+</body>
+</html>
